@@ -8,7 +8,7 @@ android {
     namespace = "com.phlox.tvwebbrowser"
 
     defaultConfig {
-        applicationId = "com.mombrowser.ijktest"
+        applicationId = "com.mombrowser.ijktest.ublock"
         versionCode = 68
         versionName = "2.1.5"
 
