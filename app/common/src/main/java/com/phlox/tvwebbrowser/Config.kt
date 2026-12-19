@@ -144,18 +144,9 @@ class Config(val prefs: SharedPreferences) {
     }
 
     var homePageMode: HomePageMode
-        get() = prefs.getInt(HOME_PAGE_MODE, 0)
-            .let {
-                //ignore value if search engine as home page is set
-                if (prefs.getBoolean(SEARCH_ENGINE_AS_HOME_PAGE_KEY, false)) {
-                    prefs.edit().remove(SEARCH_ENGINE_AS_HOME_PAGE_KEY).apply()
-                    HomePageMode.SEARCH_ENGINE.ordinal
-                } else it
-            }
-            .let { if (it < 0 || it >= HomePageMode.values().size) 0 else it }
-            .let { HomePageMode.values()[it] }
+        get() = HomePageMode.HOME_PAGE
         set(value) {
-            prefs.edit().putInt(HOME_PAGE_MODE, value.ordinal).apply()
+            prefs.edit().putInt(HOME_PAGE_MODE, HomePageMode.HOME_PAGE.ordinal).apply()
         }
 
     var homePageLinksMode: HomePageLinksMode
@@ -167,9 +158,9 @@ class Config(val prefs: SharedPreferences) {
         }
 
     var homePage: String
-        get() = prefs.getString(HOME_PAGE_KEY, HOME_URL_ALIAS)!!
+        get() = HOME_URL_ALIAS
         set(value) {
-            prefs.edit().putString(HOME_PAGE_KEY, value).apply()
+            prefs.edit().putString(HOME_PAGE_KEY, HOME_URL_ALIAS).apply()
         }
 
     var searchEngineURL = ObservableStringPreference(SearchEnginesURLs[0], SEARCH_ENGINE_URL_PREF_KEY)
