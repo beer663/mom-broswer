@@ -544,10 +544,6 @@ currentTab != null &&
 currentTab.url.substringBefore('#').substringBefore('?').trimEnd('/') ==
 Config.HOME_PAGE_URL.trimEnd('/'))
 if (isBundledHome) {
-if (restoringSavedTabs) {
-Log.i(TAG, "Reloading restored bundled homepage on launch")
-currentTab?.webEngine?.loadUrl(Config.HOME_URL_ALIAS)
-}
 vb.flWebViewContainer.visibility = View.VISIBLE
 } else if (currentTab == null || currentTab.url == settingsModel.homePage) {
 showMenuOverlay()
