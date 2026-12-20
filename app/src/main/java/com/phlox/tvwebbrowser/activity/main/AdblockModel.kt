@@ -49,7 +49,7 @@ class AdblockModel : ActiveModel() {
         override fun onActivityStarted(activity: Activity) {
             if (activity is MainActivity && refreshOnNextStart) {
                 refreshOnNextStart = false
-                loadAdBlockList(true, false)
+                loadAdBlockList(false, false)
             }
         }
 
@@ -68,7 +68,7 @@ class AdblockModel : ActiveModel() {
 
     init {
         app.registerActivityLifecycleCallbacks(lifecycleCallbacks)
-        loadAdBlockList(true, false)
+        loadAdBlockList(false, false)
     }
 
     fun loadAdBlockList(forceReload: Boolean, notifyOnFailure: Boolean = true) = modelScope.launch {
