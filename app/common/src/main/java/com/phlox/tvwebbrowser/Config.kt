@@ -49,9 +49,13 @@ class Config(val prefs: SharedPreferences) {
         const val ENGINE_GECKO_VIEW = "GeckoView"
         const val ENGINE_WEB_VIEW = "WebView"
 
+        // Mom Browser: HaGeZi "Multi (Normal)" list - uses less memory than Ultimate.
         const val DEFAULT_ADBLOCK_LIST_URL =
+            "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt"
+        private const val OLD_ULTIMATE_ADBLOCK_LIST_URL =
             "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt"
         private const val ADBLOCK_ULTIMATE_MIGRATED_KEY = "adblock_ultimate_default_applied"
+        private const val ADBLOCK_MULTI_MIGRATED_KEY = "adblock_multi_default_applied"
         val SearchEnginesTitles = arrayOf("Google", "Bing", "Yahoo!", "DuckDuckGo", "Yandex", "Startpage", "Custom")
         val SearchEnginesNames = arrayOf("google", "bing", "yahoo", "ddg", "yandex", "startpage", "custom")
         val SearchEnginesURLs = listOf("https://www.google.com/search?q=[query]", "https://www.bing.com/search?q=[query]",
@@ -242,6 +246,15 @@ class Config(val prefs: SharedPreferences) {
                 adBlockListURL.value = DEFAULT_ADBLOCK_LIST_URL
             }
             prefs.edit().putBoolean(ADBLOCK_ULTIMATE_MIGRATED_KEY, true).apply()
+        }
+        // Mom Browser: one-time switch from the Ultimate list to Multi (Normal).
+        // Other custom list choices are left alone.
+        if (!prefs.getBoolean(ADBLOCK_MULTI_MIGRATED_KEY, false)) {
+            if (adBlockListURL.value.trim() == OLD_ULTIMATE_ADBLOCK_LIST_URL) {
+                adBlockListURL.value = DEFAULT_ADBLOCK_LIST_URL
+                adBlockListLastUpdate = 0L // forces a fresh download of the new list
+            }
+            prefs.edit().putBoolean(ADBLOCK_MULTI_MIGRATED_KEY, true).apply()
         }
     }
 
