@@ -24,6 +24,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.IBinder
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.util.Patterns
 import android.view.Gravity
@@ -486,8 +487,23 @@ super.onDestroy()
 override fun onNewIntent(intent: Intent) {
 super.onNewIntent(intent)
 if (intent.data != null) {
+intentHandledWhileAway = true
 handleIntent(intent)
 }
+}
+
+// Mom Browser: remember when we open our own screens (stream player, history,
+// downloads, file picker...) so coming back from them does NOT jump to the homepage.
+private var ownChildActivityLaunched = false
+private var returnHomeOnNextStart = false
+private var intentHandledWhileAway = false
+private var stoppedAtElapsed = 0L
+private val returnHomeAfterMs = 5000L
+
+@Suppress("DEPRECATION")
+override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+ownChildActivityLaunched = true
+super.startActivityForResult(intent, requestCode, options)
 }
 
 private fun loadState() = lifecycleScope.launch(Dispatchers.Main) {
@@ -839,9 +855,27 @@ Intent(this, DownloadService::class.java),
 downloadServiceConnection,
 Context.BIND_AUTO_CREATE
 )
+// Mom Browser: coming back to the app (e.g. from the TV launcher) always starts on
+// the bundled bookmarks homepage.
+if (returnHomeOnNextStart) {
+returnHomeOnNextStart = false
+val awayMs = SystemClock.elapsedRealtime() - stoppedAtElapsed
+if (!intentHandledWhileAway &&
+awayMs >= returnHomeAfterMs &&
+::vb.isInitialized &&
+tabsModel.currentTab.value != null
+) {
+navigate(Config.HOME_URL_ALIAS)
+vb.flWebViewContainer.visibility = View.VISIBLE
+}
+}
+intentHandledWhileAway = false
 }
 
 override fun onStop() {
+returnHomeOnNextStart = !ownChildActivityLaunched && !isChangingConfigurations
+ownChildActivityLaunched = false
+stoppedAtElapsed = SystemClock.elapsedRealtime()
 if (::vb.isInitialized) inlinePlayer.reset()
 super.onStop()
 unbindService(downloadServiceConnection)
@@ -850,6 +884,7 @@ downloadService = null
 
 override fun onResume() {
 super.onResume()
+ownChildActivityLaunched = false
 val intentFilter = IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")
 registerReceiver(mConnectivityChangeReceiver, intentFilter)
 tabsModel.currentTab.value?.webEngine?.onResume()
