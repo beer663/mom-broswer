@@ -528,20 +528,16 @@ needToHideMenuOverlay = true,
 navigateImmediately = true
 )
 } else {
-var foundSelectedTab = false
-for (i in tabsModel.tabsStates.indices) {
-val tab = tabsModel.tabsStates[i]
-if (tab.selected) {
-changeTab(tab)
-foundSelectedTab = true
-break
-}
-}
-if (!foundSelectedTab) {
-changeTab(tabsModel.tabsStates[0])
-}
-// Mom Browser: always start on the bundled homepage, not the last page
-navigate(Config.HOME_URL_ALIAS)
+// Mom Browser: always start on the bundled homepage. The old page is NOT restored
+// first (restoring it raced with the homepage load and left a blank page that still
+// showed the old tab's title).
+val startTab = tabsModel.tabsStates.firstOrNull { it.selected }
+?: tabsModel.tabsStates[0]
+startTab.savedState = null
+startTab.wvStateFileName = null
+startTab.url = Config.HOME_URL_ALIAS
+startTab.title = ""
+changeTab(startTab)
 }
 } else {
 handleIntent(intent)
