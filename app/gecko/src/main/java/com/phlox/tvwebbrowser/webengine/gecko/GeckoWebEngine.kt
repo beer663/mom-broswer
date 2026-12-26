@@ -590,7 +590,7 @@ view.height > 0
 session.loadUri(Config.HOME_PAGE_URL)
 }
 }
-} else if (attempt == 30 &&
+} else if (attempt == 20 &&
 view != null &&
 view.isAttachedToWindow &&
 view.width > 0 &&
