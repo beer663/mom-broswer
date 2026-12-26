@@ -590,6 +590,20 @@ view.height > 0
 session.loadUri(Config.HOME_PAGE_URL)
 }
 }
+} else if (attempt == 30 &&
+view != null &&
+view.isAttachedToWindow &&
+view.width > 0 &&
+view.height > 0
+) {
+// Mom Browser: never leave a blank page. If the extension's ready signal has not
+// arrived after ~6 seconds, load the homepage anyway and keep waiting; when the
+// extension does report ready, the homepage is loaded once more.
+Log.w(TAG, "Extension background not ready after 6s; loading homepage anyway")
+session.loadUri(Config.HOME_PAGE_URL)
+uiHandler.postDelayed({
+loadHomePageWhenExtensionReady(token, attempt + 1)
+}, 200L)
 } else if (attempt < 75) {
 uiHandler.postDelayed({
 loadHomePageWhenExtensionReady(token, attempt + 1)
